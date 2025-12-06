@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyProperty Manager</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        :root{
+            --primary:#2563eb;--primary-dark:#1d4ed8;
+            --dark:#0f172a;--light:#f8fafc;
+            --shadow:0 10px 40px rgba(0,0,0,.1);
+        }
+        body{font-family:system-ui,-apple-system,sans-serif;line-height:1.6;color:#1f2937;background:var(--light);}
+        .container{max-width:1200px;margin:0 auto;padding:0 20px;}
+
+        /* HEADER */
+        .header{
+            position:fixed;top:0;left:0;right:0;
+            background:rgba(255,255,255,.98);
+            backdrop-filter:blur(16px);
+            z-index:1000;
+            box-shadow:0 2px 20px rgba(0,0,0,.08);
+        }
+        .header-content{
+            display:flex;align-items:center;justify-content:space-between;
+            padding:0.75rem 0;
+            gap:0.75rem;
+        }
+        .logo h2{
+            background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+            -webkit-background-clip:text;
+            -webkit-text-fill-color:transparent;
+            background-clip:text;
+            font-size:1.4rem;font-weight:700;white-space:nowrap;
+        }
+        .nav{
+            display:flex;gap:1.5rem;align-items:center;
+        }
+        .nav-link{
+            text-decoration:none;color:#374151;font-weight:500;
+            padding:0.5rem 0.8rem;border-radius:999px;
+            font-size:0.9rem;
+            transition:background .2s,color .2s;
+        }
+        .nav-link:hover,.nav-link.active{
+            background:var(--primary);color:#fff;
+        }
+        .header-actions{
+            display:flex;gap:0.5rem;align-items:center;
+        }
+        .btn{
+            display:inline-flex;align-items:center;justify-content:center;
+            padding:0.6rem 1.2rem;border-radius:999px;
+            font-weight:600;font-size:0.9rem;
+            border:2px solid transparent;text-decoration:none;
+            transition:.2s;
+        }
+        .btn-primary{background:var(--primary);border-color:var(--primary);color:#fff;}
+        .btn-primary:hover{background:var(--primary-dark);border-color:var(--primary-dark);transform:translateY(-1px);}
+        .btn-secondary{background:#fff;border-color:var(--primary);color:var(--primary);}
+        .btn-secondary:hover{background:var(--primary);color:#fff;transform:translateY(-1px);}
+        .btn-large{padding:0.85rem 1.9rem;font-size:1rem;}
+
+        /* mobile toggle */
+        .mobile-toggle{
+            display:none;flex-direction:column;justify-content:center;
+            background:none;border:none;padding:0.25rem;cursor:pointer;
+        }
+        .mobile-toggle span{
+            width:22px;height:2px;background:#374151;margin:3px 0;transition:.2s;
+        }
+
+        /* HERO */
+        .hero-section{
+            background:linear-gradient(135deg,var(--dark) 0%,#1e293b 100%);
+            color:#fff;
+            padding:120px 0 80px; /* extra top for fixed header */
+        }
+        .hero-content{
+            display:grid;grid-template-columns:1.3fr 1fr;
+            gap:3rem;align-items:center;
+        }
+        .hero-text h1{
+            font-size:3rem;font-weight:700;margin-bottom:1rem;line-height:1.2;
+        }
+        .hero-text p{
+            font-size:1.1rem;opacity:.9;margin-bottom:1.5rem;max-width:480px;
+        }
+        .hero-actions{display:flex;gap:1rem;flex-wrap:wrap;}
+        .hero-image{
+            display:grid;grid-template-columns:1fr 1fr;gap:1rem;
+        }
+        .mockup-card{
+            background:rgba(255,255,255,.08);
+            backdrop-filter:blur(16px);
+            padding:1.5rem 1rem;border-radius:16px;
+            border:1px solid rgba(255,255,255,.25);
+            text-align:center;
+        }
+        .mockup-value{font-size:1.6rem;font-weight:700;color:#60a5fa;margin-bottom:0.25rem;}
+        .mockup-label{font-size:0.85rem;opacity:.85;}
+
+        /* SECTIONS */
+        .section{padding:70px 0;}
+        .section-light{background:var(--light);}
+        .section-dark{background:linear-gradient(135deg,var(--dark) 0%,#1e293b 100%);color:#e5e7eb;}
+        .section-header{text-align:center;margin-bottom:2.5rem;}
+        .section-header h2{
+            font-size:2.1rem;font-weight:700;margin-bottom:0.5rem;
+            background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+            -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+        }
+        .section-header p{font-size:1rem;opacity:.8;}
+
+        /* FEATURES */
+        .features-grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+            gap:1.5rem;
+        }
+        .feature-card{
+            background:#fff;border-radius:18px;padding:1.8rem;
+            box-shadow:var(--shadow);text-align:center;
+        }
+        .feature-icon{font-size:2.2rem;margin-bottom:0.8rem;}
+        .feature-card h3{font-size:1.1rem;margin-bottom:0.5rem;}
+
+        /* HOW IT WORKS */
+        .steps{
+            display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+            gap:1.5rem;
+        }
+        .step{
+            display:flex;gap:0.9rem;
+            background:rgba(255,255,255,.06);
+            border-radius:16px;border:1px solid rgba(255,255,255,.2);
+            padding:1.3rem;
+        }
+        .step-number{
+            width:34px;height:34px;border-radius:50%;background:var(--primary);
+            color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;
+        }
+
+        /* DASHBOARD */
+        .stats-grid{
+            display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+            gap:1.2rem;margin-bottom:2rem;
+        }
+        .stat-card{
+            background:#fff;border-radius:16px;padding:1.5rem;
+            text-align:center;box-shadow:var(--shadow);
+        }
+        .stat-card.highlight{border-top:3px solid var(--primary);}
+        .stat-icon{font-size:2rem;margin-bottom:0.4rem;}
+        .stat-value{font-size:1.6rem;font-weight:700;}
+        .stat-label{font-size:0.9rem;color:#6b7280;}
+        .dashboard-tables{
+            display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;
+        }
+        .dashboard-table{
+            background:#fff;border-radius:16px;padding:1.5rem;box-shadow:var(--shadow);
+        }
+        .dashboard-table h4{margin-bottom:1rem;font-size:1.05rem;}
+        .dashboard-table table{width:100%;border-collapse:collapse;font-size:0.9rem;}
+        .dashboard-table th{background:#f3f4f6;padding:0.6rem;border-bottom:1px solid #e5e7eb;text-align:left;}
+        .dashboard-table td{padding:0.6rem;border-bottom:1px solid #e5e7eb;}
+
+        /* TENANT PORTAL */
+        .tenant-grid{
+            display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+            gap:1.5rem;
+        }
+        .tenant-card{
+            background:rgba(255,255,255,.06);
+            border-radius:16px;border:1px solid rgba(255,255,255,.2);
+            padding:1.5rem;text-align:center;
+        }
+
+        /* CONTACT */
+        .contact-grid{
+            display:grid;grid-template-columns:1.3fr 1fr;gap:2rem;
+        }
+        .contact-form{
+            background:#fff;border-radius:16px;padding:1.5rem;box-shadow:var(--shadow);
+        }
+        .form-group{margin-bottom:1rem;}
+        .form-group label{display:block;margin-bottom:0.35rem;font-size:0.9rem;}
+        .form-group input,.form-group textarea{
+            width:100%;padding:0.6rem;border-radius:10px;
+            border:1px solid #d1d5db;font-size:0.9rem;
+        }
+
+        /* FOOTER */
+        .footer{background:var(--dark);color:#9ca3af;padding:2rem 0;text-align:center;font-size:0.9rem;}
+        .footer a{color:#60a5fa;text-decoration:none;}
+
+        /* RESPONSIVE */
+		
+		@media (max-width: 1100px) {
+    .header-content {
+        gap: 0.5rem;
+    }
+    .nav {
+        gap: 1rem;
+    }
+    .nav-link {
+        padding: 0.35rem 0.6rem;
+        font-size: 0.85rem;
+    }
+    .header-actions .btn {
+        padding: 0.45rem 0.9rem;
+        font-size: 0.85rem;
+    }
+}
+
+        @media (max-width:900px){
+            .hero-content{grid-template-columns:1fr;gap:2rem;text-align:left;}
+            .hero-text p{max-width:none;}
+            .hero-image{justify-content:flex-start;}
+        }
+        @media (max-width:768px){
+            .nav{display:none;position:absolute;top:100%;left:0;right:0;
+                 background:#fff;flex-direction:column;align-items:flex-start;
+                 padding:0.7rem 1rem;gap:0.2rem;box-shadow:0 8px 24px rgba(0,0,0,.15);}
+            .nav.active{display:flex;}
+            .nav-link{width:100%;border-radius:8px;}
+            .header-actions{display:none;}  /* hide desktop buttons */
+            .mobile-toggle{display:flex;}
+            .hero-section{padding-top:110px;}
+            .hero-content{text-align:center;}
+            .hero-actions{justify-content:center;}
+            .dashboard-tables{grid-template-columns:1fr;}
+            .contact-grid{grid-template-columns:1fr;}
+        }
+        @media (max-width:480px){
+            .hero-text h1{font-size:2.2rem;}
+            .section{padding:60px 0;}
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo"><h2>MyPropertyManager</h2></div>
+
+               <nav class="nav" id="nav">
+    <a href="#top" class="nav-link active">Home</a>
+    <a href="#features" class="nav-link">Features</a>
+    <a href="#dashboard" class="nav-link">Dashboard</a>
+    <a href="#contact" class="nav-link">Contact</a>
+</nav>
+
+
+                <div class="header-actions">
+                    <a href="login.php" class="btn btn-primary">Owner Login</a>
+                    <a href="tenant_login.php" class="btn btn-secondary">Tenant Login</a>
+                </div>
+
+                <button class="mobile-toggle" id="mobileToggle">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <section id="top" class="hero-section">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1>Manage All Your Properties</h1>
+                    <p>Track rent, electricity bills, partial payments and dues for rooms and shops across multiple buildings.</p>
+                    <div class="hero-actions">
+                        <a href="login.php" class="btn btn-primary btn-large">Owner Portal</a>
+                        <a href="#dashboard" class="btn btn-secondary btn-large">See Dashboard</a>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <div class="mockup-card">
+                        <div class="mockup-value">₹52,400</div>
+                        <div class="mockup-label">Rent Due</div>
+                    </div>
+                    <div class="mockup-card">
+                        <div class="mockup-value">32 Units</div>
+                        <div class="mockup-label">Total Properties</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features" class="section section-light">
+        <div class="container">
+            <div class="section-header">
+                <h2>Complete Property Management</h2>
+                <p>Everything you need in one place</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🏢</div>
+                    <h3>Multiple Buildings</h3>
+                    <p>Add buildings with addresses. Organize your entire portfolio.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏠</div>
+                    <h3>Rooms & Shops</h3>
+                    <p>Configure floor, type, rent amount, size and availability.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">👥</div>
+                    <h3>Tenant Management</h3>
+                    <p>Assign tenants with lease details, deposit and ID proofs.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Electricity Billing</h3>
+                    <p>(Current − Previous) × Rate, with carry‑forward of pending bill.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💰</div>
+                    <h3>Partial Payments</h3>
+                    <p>Split one payment into rent part and electricity part.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Per‑Tenant History</h3>
+                    <p>Rent added/paid, bill added/paid, dues and last payments.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="how-it-works" class="section section-dark">
+        <div class="container">
+            <div class="section-header">
+                <h2>Simple 4‑Step Workflow</h2>
+                <p>From setup to collections</p>
+            </div>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Setup Properties</h3>
+                        <p>Add buildings and configure all rooms/shops with rent and status.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Assign Tenants</h3>
+                        <p>Create tenant profile, add lease start, monthly rent, deposit and starting meter.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Record Rent & Readings</h3>
+                        <p>Add monthly rent due and meter readings; system calculates electricity bill.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>Accept Payments</h3>
+                        <p>Split payments into rent/bill, update dues and carry forward remaining amounts.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+       <!-- DASHBOARD -->
+    <section id="dashboard" class="section section-light">
+        <div class="container">
+            <div class="section-header">
+                <h2>Dashboard Preview</h2>
+                <p>Real‑time overview of collections</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🏢</div>
+                    <div class="stat-value">5</div>
+                    <div class="stat-label">Buildings</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🏠</div>
+                    <div class="stat-value">32</div>
+                    <div class="stat-label">Total Units</div>
+                </div>
+                <div class="stat-card highlight">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-value">₹52,400</div>
+                    <div class="stat-label">Rent Due</div>
+                </div>
+                <div class="stat-card highlight">
+                    <div class="stat-icon">⚡</div>
+                    <div class="stat-value">₹7,860</div>
+                    <div class="stat-label">Elec Due</div>
+                </div>
+            </div>
+
+            <div class="dashboard-tables">
+                <div class="dashboard-table">
+                    <h4>Recent Rent Activity</h4>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Tenant</th><th>Month</th><th>Rent</th><th>Paid</th><th>Due</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr><td>Rahul S.</td><td>Nov'25</td><td>₹1,000</td><td>₹800</td><td>₹200</td></tr>
+                        <tr><td>Anita V.</td><td>Nov'25</td><td>₹8,500</td><td>₹8,500</td><td>₹0</td></tr>
+                        <tr><td>Khan Traders</td><td>Nov'25</td><td>₹12,000</td><td>₹6,000</td><td>₹6,000</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="dashboard-table">
+                    <h4>Recent Electricity</h4>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Tenant</th><th>Prev</th><th>Curr</th><th>Units</th><th>Bill</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr><td>Rahul</td><td>105</td><td>185</td><td>80</td><td>₹640</td></tr>
+                        <tr><td>Rahul</td><td>185</td><td>205</td><td>20</td><td>₹160</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div style="text-align:center;margin-top:2rem;">
+                <a href="dashboard.php" class="btn btn-primary btn-large">Open Dashboard →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- TENANT PORTAL -->
+    <section id="tenant-portal" class="section section-dark">
+        <div class="container">
+            <div class="section-header">
+                <h2>Tenant Self‑Service Portal</h2>
+                <p>Tenants can check their own statements (coming soon)</p>
+            </div>
+            <div class="tenant-grid">
+                <div class="tenant-card">
+                    <h3>📋 Rent History</h3>
+                    <p>All payments made and pending rent amounts.</p>
+                </div>
+                <div class="tenant-card">
+                    <h3>⚡ Electricity Usage</h3>
+                    <p>Meter readings, units consumed and bills generated.</p>
+                </div>
+                <div class="tenant-card">
+                    <h3>💳 Total Due</h3>
+                    <p>Combined rent and electricity outstanding.</p>
+                </div>
+            </div>
+            <div style="text-align:center;margin-top:2rem;">
+                <a href="tenant_login.php" class="btn btn-secondary btn-large">Tenant Login</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="section section-light">
+        <div class="container">
+            <div class="section-header">
+                <h2>Contact & About</h2>
+                <p>Built for landlords with multiple buildings</p>
+            </div>
+            <div class="contact-grid">
+                <div>
+                    <h3>Why this system?</h3>
+                    <p>Perfect for rooms and shops with private meters and rent collected on different dates.</p>
+                    <p>Handle partial payments, carry‑forward dues and electricity bills automatically.</p>
+                    <p><strong>Location:</strong> Kolkata, India</p>
+                </div>
+                <div class="contact-form">
+                    <h3>Get in touch</h3>
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" placeholder="Your name">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" placeholder="your@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Message</label>
+                        <textarea rows="4" placeholder="Tell us about your properties"></textarea>
+                    </div>
+                    <button class="btn btn-primary" style="width:100%;">Send (Static)</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2025 MyProperty Manager · Kolkata, India</p>
+            <p style="margin-top:0.4rem;">
+                <a href="login.php">Owner Portal</a> ·
+                <a href="tenant_login.php">Tenant Portal</a>
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // mobile menu toggle
+        const mobileToggle = document.getElementById('mobileToggle');
+        const nav = document.getElementById('nav');
+
+        mobileToggle.addEventListener('click', () => {
+            nav.classList.toggle('active');
+        });
+
+        // smooth scroll + close menu
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', e => {
+                const href = link.getAttribute('href');
+                if (href.startsWith('#')) {
+                    e.preventDefault();
+                    document.querySelector(href).scrollIntoView({behavior:'smooth'});
+                    nav.classList.remove('active');
+                }
+            });
+        });
+
+        // highlight active nav on scroll
+        const sections = document.querySelectorAll('section[id]');
+        window.addEventListener('scroll', () => {
+            let current = '';
+            const offset = 120;
+            sections.forEach(sec => {
+                if (pageYOffset >= sec.offsetTop - offset) {
+                    current = sec.getAttribute('id');
+                }
+            });
+            document.querySelectorAll('.nav-link').forEach(a => {
+                a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+            });
+        });
+    </script>
+</body>
+</html>
+

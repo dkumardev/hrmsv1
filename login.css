@@ -1,0 +1,64 @@
+/* login.css */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #0f172a;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.login-wrapper {
+    background: #ffffff;
+    padding: 24px 28px;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 360px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+}
+.login-wrapper h2 {
+    text-align: center;
+    margin-bottom: 16px;
+}
+.login-form label {
+    display: block;
+    margin-top: 10px;
+    margin-bottom: 4px;
+    font-size: 0.9rem;
+}
+.login-form input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    font-size: 0.9rem;
+}
+.login-error {
+    color: #b91c1c;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+}
+.btn {
+    margin-top: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0.65rem 1.1rem;
+    border-radius: 999px;
+    border: 2px solid #2563eb;
+    background: #2563eb;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-decoration: none;
+}
+.btn:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+}
